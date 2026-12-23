@@ -1,15 +1,37 @@
-# 2.0.0
+## 2.1.0
+
+### Changed
+
+- Removed the `material_ui` dependency. The package only needs `package:flutter/widgets.dart`, so it now works in any app (Material, Cupertino or plain `WidgetsApp`) and the minimum versions drop to **Flutter 3.19.0 / Dart 3.3.0** (2.0.0 required Flutter 3.47.0 / Dart 3.13.0). No code changes are needed.
+- `semanticsIdentifier` is now applied with a `Semantics` wrapper instead of `Text.semanticsIdentifier` (Flutter 3.32+), so it works on all supported versions.
+- The font is now declared as a package font, so it is bundled and registered automatically. **No setup code is needed.** `IslamicTextFontLoader` is deprecated, and `load()` is now a no-op that you can delete.
+  - **Note:** the font is now registered as `packages/islamic_text/IslamicPhrases`. If your app used `fontFamily: 'IslamicPhrases'` directly in its own `TextStyle` (outside `IslamicText`), add `package: 'islamic_text'` to that style.
+- Phrase matching is done in a single pass with one cached regular expression, instead of re-encoding the text on every build.
+- Phrases are matched as whole words only. `رضي الله عنهن` is no longer split into `رضي الله عنه` + `ن`.
+- A user-supplied `height` or `leadingDistribution` in `islamicTextStyle` is no longer overridden.
+- Ligature size is now computed from the inherited `DefaultTextStyle` font size when `normalTextStyle` has no `fontSize` (previously a fixed 14).
+
+### Added
+
+- Matching tolerates tashkeel, tatweel, `ي`/`ى`, `ا`/`ٱ`, extra whitespace and a detached `و` (e.g. `صلّى الله عليه و سلم`).
+- Screen readers announce the original phrase: each ligature span sets `semanticsLabel`.
+- `ligatureScale` on `IslamicText` and `IslamicTextSpanBuilder` (default `1.25`).
+- `LigatureReplacer`, `LigatureMatch` and `LigatureReplacer.findPhrases` are now exported, e.g. for decoding copied text.
+- Dartdoc for all public APIs.
+
+### Fixed
+
+- Unit tests updated for the PUA encoding.
+
+---
+
+## 2.0.0
 
 ### Breaking Changes
 
-- Migrated to [`material_ui`](https://pub.dev/packages/material_ui), replacing the legacy Material UI compatibility layer.
-- **Migration required:** Existing users must update their integration to use the new `material_ui` APIs.
-
-### Improvements
-
-- Updated UI components and integrations to work with the new Material UI architecture.
-- Improved compatibility with the current Material UI implementation.
-- Updated package dependencies and internal implementations accordingly.
+- Now depends on the standalone [`material_ui`](https://pub.dev/packages/material_ui) package instead of `package:flutter/material.dart`.
+- **Requires Flutter >= 3.47.0 and Dart >= 3.13.0**, the minimum versions supported by `material_ui`.
+- No public API changes: once your app runs on a supported Flutter version, `IslamicText` is used exactly as before.
 
 ---
 

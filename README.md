@@ -1,5 +1,10 @@
 # Islamic Text
 
+[![pub package](https://img.shields.io/pub/v/islamic_text.svg)](https://pub.dev/packages/islamic_text)
+[![pub points](https://img.shields.io/pub/points/islamic_text)](https://pub.dev/packages/islamic_text/score)
+[![CI](https://github.com/tripletroop/flutter_islamic_text/actions/workflows/ci.yml/badge.svg)](https://github.com/tripletroop/flutter_islamic_text/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A Flutter widget to render Islamic phrases with compact ligatures and custom font.  
 This package replaces common phrases like "صلى الله عليه وسلم" with symbols such as "ﷺ" and paints them in a dedicated font. It is designed to be **safe, performant, and extensible** for future glyph rendering.
 
@@ -8,15 +13,18 @@ This package replaces common phrases like "صلى الله عليه وسلم" wi
 - Replace Islamic phrases with compact ligatures
 - Render ligatures using a custom font
 - Support for multi-line text and text styling
-- Safe fallback if the font is missing (Web or misconfigured apps)
-- Future-ready: can extend to glyph rendering and complex shaping
-- Fully reversible text encoding/decoding for serialization or testing
+- Zero setup: the font ships with the package
+- Tolerant matching: diacritics (tashkeel), tatweel, `ي`/`ى` and `و سلم` variants are recognized
+- Whole-word matching only (`رضي الله عنهن` is left untouched)
+- Accessible: screen readers announce the full phrase, not the ligature
+- `LigatureReplacer` to encode/decode text for serialization or copy/paste
+- Pure Dart with no platform code: works on Android, iOS, web, macOS, Windows and Linux
 
 ## Preview
 
-| Without IslamicText                        | With IslamicText                          |
-| ------------------------------------------ | ----------------------------------------- |
-| ![](assets/images/islamic_text_before.png) | ![](assets/images/islamic_text_after.png) |
+| Without IslamicText | With IslamicText |
+| ------------------- | ---------------- |
+| <img src="https://raw.githubusercontent.com/tripletroop/flutter_islamic_text/main/assets/images/islamic_text_before.webp" alt="Arabic text with Islamic phrases written out in full" width="300"> | <img src="https://raw.githubusercontent.com/tripletroop/flutter_islamic_text/main/assets/images/islamic_text_after.webp" alt="The same text with the phrases rendered as compact ligatures" width="300"> |
 
 ---
 
@@ -24,9 +32,8 @@ This package replaces common phrases like "صلى الله عليه وسلم" wi
 
 ### Prerequisites
 
-- Flutter >= 3.7.0
-- Dart >= 3.0.0
-- Add the custom font as shown above
+- Flutter >= 3.19.0
+- Dart >= 3.3.0
 
 ### Installation
 
@@ -34,7 +41,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  islamic_text: ^1.0.2
+  islamic_text: ^2.0.0
 ```
 
 Then run:
@@ -43,17 +50,10 @@ Then run:
 flutter pub get
 ```
 
-Add the islamic font loader to your app entry point
+That's it: no font declaration or loading code is needed.
 
-```dart
-import 'package:islamic_text/islamic_text.dart';
-
-void main() async {
-  ...
-  await IslamicTextFontLoader.load();
-  runApp(...);
-}
-```
+> Upgrading from an older version? `IslamicTextFontLoader.load()` is now a
+> deprecated no-op. You can delete the call (and make `main` synchronous again).
 
 ---
 
@@ -94,6 +94,44 @@ IslamicText(
 )
 ```
 
+Ligatures are drawn 1.25× the size of the surrounding text by default. Change
+it with `ligatureScale`, or set an explicit `fontSize` in `islamicTextStyle`:
+
+```dart
+IslamicText(text: 'عمر رضي الله عنه', ligatureScale: 1.5)
+```
+
+### Supported Phrases
+
+| Phrase                | Phrase            |
+| --------------------- | ----------------- |
+| صلى الله عليه وسلم    | عليه السلام       |
+| جل جلاله              | عز وجل            |
+| سبحانه وتعالى         | رضي الله عنه      |
+| رضي الله عنها         | رضي الله عنهما    |
+| رضي الله عنهم         |                   |
+
+### Using a `TextSpan`
+
+```dart
+Text.rich(
+  IslamicTextSpanBuilder(text: 'محمد صلى الله عليه وسلم').build(context),
+)
+```
+
+### Accessibility and Copy/Paste
+
+Ligatures are stored as Unicode Private Use Area characters. Screen readers
+announce the original phrase automatically. Text copied from a selection,
+however, contains those private characters. Convert it back with
+`LigatureReplacer`:
+
+```dart
+const replacer = LigatureReplacer();
+final readable = replacer.decode(copiedText);  // 'محمد صلى الله عليه وسلم'
+final encoded = replacer.encode('محمد صلى الله عليه وسلم');
+```
+
 ---
 
 ## Additional Information
@@ -107,12 +145,12 @@ IslamicText(
 2. Create a feature branch
 3. Submit a pull request
 4. Include tests for new features
+5. Make sure `flutter analyze`, `dart format --set-exit-if-changed .` and `flutter test` pass
 
 ### Issues
 
-- File issues on GitHub
-- Include Flutter/Dart version and error details
-- Expect response within 1–3 business days
+- File issues on the [issue tracker](https://github.com/tripletroop/flutter_islamic_text/issues)
+- Include your Flutter/Dart version (`flutter --version`), a minimal code sample and the error output
 
 ---
 

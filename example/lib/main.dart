@@ -1,9 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:islamic_text/islamic_text.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await IslamicTextFontLoader.load();
+void main() {
   runApp(const IslamicTextExampleApp());
 }
 

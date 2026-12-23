@@ -1,21 +1,27 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_text/islamic_text.dart';
 
 void main() {
   Future<void> loadTestFonts() async {
-    final fontData = File('fonts/islamic_phrases.ttf').readAsBytesSync();
+    // flutter test does not register package fonts automatically, so load
+    // the font under the name Flutter gives it: packages/<package>/<family>.
+    final fontData = File('lib/fonts/islamic_phrases.ttf').readAsBytesSync();
 
-    final loader = FontLoader('IslamicPhrases')
+    final loader = FontLoader('packages/islamic_text/IslamicPhrases')
       ..addFont(Future.value(ByteData.view(fontData.buffer)));
 
     await loader.load();
   }
 
-  testWidgets('Islamic ligature renders correctly', (tester) async {
+  // Goldens are platform-dependent (font rasterization differs between
+  // macOS, Linux and Windows), so CI skips them with --exclude-tags golden.
+  testWidgets('Islamic ligature renders correctly', tags: ['golden'], (
+    tester,
+  ) async {
     await loadTestFonts();
 
     await tester.pumpWidget(
