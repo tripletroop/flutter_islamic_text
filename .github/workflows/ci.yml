@@ -23,17 +23,36 @@ jobs:
           flutter-version: ${{ matrix.flutter-version }}
           cache: true
 
-      # --no-example: the example app needs Flutter 3.47+ (material_ui),
-      # higher than the package's minimum, so it is only built on latest.
+      # The example app needs Flutter 3.47+ (material_ui), higher than the
+      # package's minimum. Older flutter tools still try to resolve example/
+      # even with --no-example, so remove it from this CI checkout only.
+      - name: Remove example on older Flutter
+        if: matrix.flutter-version != 'any'
+        run: rm -rf example
+
       - name: Install dependencies
         run: flutter pub get --no-example
 
+      # Only lib/ and test/: they use Dart 3.3's frozen "short" style. The
+      # example uses the newer "tall" style, which changes between formatter
+      # releases and would fail whenever CI's Dart is newer than yours.
       - name: Check formatting
         if: matrix.flutter-version == 'any'
-        run: dart format --output=none --set-exit-if-changed lib test example/lib
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze package
         run: flutter analyze
+
+      # Golden images are rendered on macOS and differ on Linux.
+      - name: Run tests
+        run: flutter test --exclude-tags golden
+
+      # Needs a clean git checkout, so it runs before the example is
+      # resolved (which may rewrite example/pubspec.lock) and not on the
+      # older-Flutter job (where example/ was removed).
+      - name: Validate package
+        if: matrix.flutter-version == 'any'
+        run: flutter pub publish --dry-run
 
       - name: Analyze example
         if: matrix.flutter-version == 'any'
@@ -41,10 +60,3 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
-
-      # Golden images are rendered on macOS and differ on Linux.
-      - name: Run tests
-        run: flutter test --exclude-tags golden
-
-      - name: Validate package
-        run: flutter pub publish --dry-run
