@@ -6,6 +6,8 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    # The example is a separate app (Flutter 3.47+); CI analyzes it on its own.
+    - example/**
   language:
     strict-casts: true
     strict-inference: true

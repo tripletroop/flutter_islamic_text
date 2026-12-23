@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_text/islamic_text.dart';
 
@@ -25,19 +25,33 @@ void main() {
     await loadTestFonts();
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                IslamicText(
-                  text: 'صلى الله عليه وسلم',
-                  normalTextStyle: TextStyle(fontSize: 60),
-                ),
-              ],
+      // Widgets only: no Material dependency, so the test runs on every
+      // supported Flutter version.
+      const Directionality(
+        textDirection: TextDirection.rtl,
+        child: ColoredBox(
+          color: Color(0xFFFFFFFF),
+          child: DefaultTextStyle(
+            style: TextStyle(color: Color(0xFF000000)),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  // Captured on its own so the golden only contains the text.
+                  RepaintBoundary(
+                    key: ValueKey('golden'),
+                    child: ColoredBox(
+                      color: Color(0xFFFFFFFF),
+                      child: IslamicText(
+                        text: 'صلى الله عليه وسلم',
+                        normalTextStyle: TextStyle(fontSize: 60),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -45,7 +59,7 @@ void main() {
     );
 
     await expectLater(
-      find.byType(IslamicText),
+      find.byKey(const ValueKey('golden')),
       matchesGoldenFile('goldens/islamic_text_ligature.png'),
     );
   });

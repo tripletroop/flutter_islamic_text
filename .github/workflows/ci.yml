@@ -23,8 +23,10 @@ jobs:
           flutter-version: ${{ matrix.flutter-version }}
           cache: true
 
+      # --no-example: the example app needs Flutter 3.47+ (material_ui),
+      # higher than the package's minimum, so it is only built on latest.
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --no-example
 
       - name: Check formatting
         if: matrix.flutter-version == 'any'
@@ -34,8 +36,11 @@ jobs:
         run: flutter analyze
 
       - name: Analyze example
+        if: matrix.flutter-version == 'any'
         working-directory: example
-        run: flutter analyze
+        run: |
+          flutter pub get
+          flutter analyze
 
       # Golden images are rendered on macOS and differ on Linux.
       - name: Run tests
